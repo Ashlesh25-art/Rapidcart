@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Push Notification Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #15803d;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .warning {
+            background: #fef3c7;
+            color: #d97706;
+            border: 1px solid #fed7aa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔔 Push Notification Test</h1>
+        <p>This page tests the push notification functionality for InstaMart.</p>
+        
+        <div id="status" class="status warning">
+            Testing push notification support...
+        </div>
+
+        <div>
+            <h3>Test Controls</h3>
+            <button onclick="requestPermission()">📱 Request Notification Permission</button><br>
+            <button onclick="registerServiceWorker()">⚙️ Register Service Worker</button><br>
+            <button onclick="testNoification()">🧪 Send Test Notification</button><br>
+            <button onclick="testOrderNotification()">📦 Test Order Update</button><br>
+            <button onclick="testPriceAlert()">💰 Test Price Alert</button><br>
+            <button onclick="testStockAlert()">📋 Test Stock Alert</button><br>
+        </div>
+
+        <div>
+            <h3>System Status</h3>
+            <div id="permissionStatus">Permission Status: Checking...</div>
+            <div id="swStatus">Service Worker: Not Registered</div>
+            <div id="pushStatus">Push Support: Checking...</div>
+        </div>
+
+        <div>
+            <h3>Test Log</h3>
+            <div id="log" style="background: #f8f9fa; padding: 15px; height: 200px; overflow-y: auto; border: 1px solid #dee2e6; font-family: monospace; font-size: 12px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Logging function
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        // Update status display
+        function updateStatus(message, type = 'warning') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        // Check initial status
+        function checkStatus() {
+            // Check notification permission
+            if ('Notification' in window) {
+                document.getElementById('permissionStatus').textContent = 
+                    `Permission Status: ${Notification.permission}`;
+            } else {
+                document.getElementById('permissionStatus').textContent = 
+                    'Permission Status: Not Supported';
+            }
+
+            // Check service worker
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.getRegistration().then(registration => {
+                    document.getElementById('swStatus').textContent = 
+                        registration ? 'Service Worker: Registered' : 'Service Worker: Not Registered';
+                });
+            } else {
+                document.getElementById('swStatus').textContent = 'Service Worker: Not Supported';
+            }
+
+            // Check push support
+            if ('PushManager' in window) {
+                document.getElementById('pushStatus').textContent = 'Push Support: Available';
+                updateStatus('Push notifications are supported on this browser', 'success');
+            } else {
+                document.getElementById('pushStatus').textContent = 'Push Support: Not Available';
+                updateStatus('Push notifications are not supported on this browser', 'error');
+            }
+
+            log('Status check completed');
+        }
+
+        // Request notification permission
+        async function requestPermission() {
+            try {
+                log('Requesting notification permission...');
+                const permission = await Notification.requestPermission();
+                log(`Permission result: ${permission}`);
+                
+                if (permission === 'granted') {
+                    updateStatus('Notification permission granted!', 'success');
+                } else if (permission === 'denied') {
+                    updateStatus('Notification permission denied', 'error');
+                } else {
+                    updateStatus('Notification permission dismissed', 'warning');
+                }
+                
+                checkStatus();
+            } catch (error) {
+                log(`Error requesting permission: ${error.message}`);
+                updateStatus('Error requesting permission', 'error');
+            }
+        }
+
+        // Register service worker
+        async function registerServiceWorker() {
+            try {
+                log('Registering service worker...');
+                
+                if (!('serviceWorker' in navigator)) {
+                    throw new Error('Service workers not supported');
+                }
+
+                const registration = await navigator.serviceWorker.register('/sw.js');
+                log(`Service worker registered: ${registration.scope}`);
+                updateStatus('Service worker registered successfully!', 'success');
+                
+                checkStatus();
+            } catch (error) {
+                log(`Service worker registration failed: ${error.message}`);
+                updateStatus('Service worker registration failed', 'error');
+            }
+        }
+
+        // Test basic notification
+        function testNoification() {
+            try {
+                log('Sending test notification...');
+                
+                if (Notification.permission !== 'granted') {
+                    log('Notification permission not granted');
+                    updateStatus('Please grant notification permission first', 'warning');
+                    return;
+                }
+
+                new Notification('🧪 Test Notification', {
+                    body: 'This is a test notification from InstaMart!',
+                    icon: '/favicon.ico',
+                    badge: '/favicon.ico',
+                    tag: 'test-notification',
+                    timestamp: Date.now()
+                });
+
+                log('Test notification sent successfully');
+                updateStatus('Test notification sent!', 'success');
+            } catch (error) {
+                log(`Test notification error: ${error.message}`);
+                updateStatus('Test notification failed', 'error');
+            }
+        }
+
+        // Test order notification
+        function testOrderNotification() {
+            try {
+                log('Sending order update notification...');
+                
+                if (Notification.permission !== 'granted') {
+                    log('Notification permission not granted');
+                    updateStatus('Please grant notification permission first', 'warning');
+                    return;
+                }
+
+                new Notification('📦 Order Update', {
+                    body: 'Your order #IM12345 is out for delivery! Expected in 15 minutes.',
+                    icon: '/favicon.ico',
+                    badge: '/favicon.ico',
+                    tag: 'order-update',
+                    timestamp: Date.now(),
+                    actions: [
+                        { action: 'track', title: 'Track Order' },
+                        { action: 'dismiss', title: 'Dismiss' }
+                    ]
+                });
+
+                log('Order notification sent successfully');
+                updateStatus('Order notification sent!', 'success');
+            } catch (error) {
+                log(`Order notification error: ${error.message}`);
+                updateStatus('Order notification failed', 'error');
+            }
+        }
+
+        // Test price alert
+        function testPriceAlert() {
+            try {
+                log('Sending price alert notification...');
+                
+                if (Notification.permission !== 'granted') {
+                    log('Notification permission not granted');
+                    updateStatus('Please grant notification permission first', 'warning');
+                    return;
+                }
+
+                new Notification('💰 Price Drop Alert!', {
+                    body: 'Organic Bananas are now ₹45 (was ₹60) - Save 25%!',
+                    icon: '/favicon.ico',
+                    badge: '/favicon.ico',
+                    tag: 'price-alert',
+                    timestamp: Date.now(),
+                    actions: [
+                        { action: 'view', title: 'View Product' },
+                        { action: 'add-cart', title: 'Add to Cart' }
+                    ]
+                });
+
+                log('Price alert sent successfully');
+                updateStatus('Price alert sent!', 'success');
+            } catch (error) {
+                log(`Price alert error: ${error.message}`);
+                updateStatus('Price alert failed', 'error');
+            }
+        }
+
+        // Test stock alert
+        function testStockAlert() {
+            try {
+                log('Sending stock alert notification...');
+                
+                if (Notification.permission !== 'granted') {
+                    log('Notification permission not granted');
+                    updateStatus('Please grant notification permission first', 'warning');
+                    return;
+                }
+
+                new Notification('📋 Back in Stock!', {
+                    body: 'Fresh Milk (1L) is now available - only 5 left in stock!',
+                    icon: '/favicon.ico',
+                    badge: '/favicon.ico',
+                    tag: 'stock-alert',
+                    timestamp: Date.now(),
+                    requireInteraction: true,
+                    actions: [
+                        { action: 'buy-now', title: 'Buy Now' },
+                        { action: 'view', title: 'View Product' }
+                    ]
+                });
+
+                log('Stock alert sent successfully');
+                updateStatus('Stock alert sent!', 'success');
+            } catch (error) {
+                log(`Stock alert error: ${error.message}`);
+                updateStatus('Stock alert failed', 'error');
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            log('Push notification test page loaded');
+            checkStatus();
+            
+            // Listen for notification clicks
+            navigator.serviceWorker.addEventListener('message', event => {
+                log(`Received message from service worker: ${JSON.stringify(event.data)}`);
+            });
+        });
+
+        // Handle service worker updates
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.addEventListener('message', event => {
+                if (event.data && event.data.type === 'NOTIFICATION_CLICK') {
+                    log(`Notification clicked: ${event.data.action || 'default'}`);
+                    updateStatus(`Notification action: ${event.data.action || 'clicked'}`, 'success');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

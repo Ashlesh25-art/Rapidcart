@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Orders - InstaMart</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #16a34a;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        button {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 8px 8px 8px 0;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        button:hover {
+            background: #15803d;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+        .error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+        .info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+        .admin-links {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .admin-links a {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #3b82f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        .admin-links a:hover {
+            background: #2563eb;
+        }
+        #log {
+            background: #f8f9fa;
+            padding: 15px;
+            height: 200px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            font-family: monospace;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛒 InstaMart Order Testing</h1>
+        <p style="text-align: center; color: #666;">Create test orders and see them appear in the admin dashboard in real-time!</p>
+        
+        <div id="status" class="status info">
+            Ready to create test orders...
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 Order Creation Tests</h3>
+            <p>Click these buttons to create sample orders that will appear in the admin dashboard:</p>
+            
+            <button onclick="createTestOrder()">📦 Create Sample Order</button>
+            <button onclick="createMultipleOrders()">📦📦 Create 3 Orders</button>
+            <button onclick="createRandomOrder()">🎲 Create Random Order</button>
+        </div>
+
+        <div class="test-section">
+            <h3>👨‍💼 Admin Dashboard</h3>
+            <p>Open the admin dashboard to see orders appear in real-time:</p>
+            <div class="admin-links">
+                <a href="http://localhost:8000/admin" target="_blank">🏠 Main Dashboard</a>
+                <a href="http://localhost:8000/admin/orders" target="_blank">📋 Orders Management</a>
+                <a href="http://localhost:8000/admin/users" target="_blank">👥 Users Management</a>
+                <a href="http://localhost:8000/admin/tracking" target="_blank">🗺️ Live Tracking</a>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Real-time Status</h3>
+            <p>Current system status:</p>
+            <div id="systemStatus">Loading...</div>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 Activity Log</h3>
+            <div id="log"></div>
+        </div>
+    </div>
+
+    <script>
+        let orderCount = 0;
+        
+        function log(message) {
+            const logDiv = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+
+        function updateStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        async function createTestOrder() {
+            try {
+                updateStatus('Creating test order...', 'info');
+                log('Creating test order...');
+                
+                const response = await fetch('/api/test/create-order', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    orderCount++;
+                    updateStatus(`✅ Test order created successfully! Order: ${data.order_id}`, 'success');
+                    log(`Order created: ${data.order_id} - Amount: ₹${data.amount}`);
+                    updateSystemStatus();
+                } else {
+                    updateStatus(`❌ Failed to create order: ${data.error}`, 'error');
+                    log(`Error: ${data.error}`);
+                }
+                
+            } catch (error) {
+                updateStatus(`❌ Network error: ${error.message}`, 'error');
+                log(`Network error: ${error.message}`);
+            }
+        }
+
+        async function createMultipleOrders() {
+            updateStatus('Creating multiple orders...', 'info');
+            log('Creating 3 test orders...');
+            
+            for (let i = 0; i < 3; i++) {
+                await createTestOrder();
+                await new Promise(resolve => setTimeout(resolve, 500)); // 500ms delay
+            }
+            
+            updateStatus('✅ Multiple orders created! Check admin dashboard.', 'success');
+            log('All orders created successfully');
+        }
+
+        async function createRandomOrder() {
+            // Create order with random phone number
+            try {
+                const randomPhone = `+9198765432${Math.floor(Math.random() * 90) + 10}`;
+                updateStatus('Creating random order...', 'info');
+                log(`Creating order for ${randomPhone}...`);
+                
+                const response = await fetch('/api/orders/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_phone: randomPhone,
+                        total_amount: Math.floor(Math.random() * 500) + 100,
+                        items: [{
+                            id: Math.floor(Math.random() * 10) + 1,
+                            quantity: Math.floor(Math.random() * 3) + 1,
+                            price: Math.floor(Math.random() * 100) + 20
+                        }],
+                        delivery_address: {
+                            title: 'Home',
+                            address_line1: `${Math.floor(Math.random() * 999)} Random Street`,
+                            city: 'Delhi',
+                            pin_code: '110001'
+                        }
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    orderCount++;
+                    updateStatus(`✅ Random order created! Order: ${data.data.order_id}`, 'success');
+                    log(`Random order: ${data.data.order_id} - Customer: ${randomPhone}`);
+                    updateSystemStatus();
+                } else {
+                    updateStatus(`❌ Failed to create random order`, 'error');
+                    log(`Random order error: ${data.message || 'Unknown error'}`);
+                }
+                
+            } catch (error) {
+                updateStatus(`❌ Random order error: ${error.message}`, 'error');
+                log(`Random order network error: ${error.message}`);
+            }
+        }
+
+        async function updateSystemStatus() {
+            try {
+                const response = await fetch('/api/admin/realtime-stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const stats = data.data;
+                    document.getElementById('systemStatus').innerHTML = `
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; text-align: center;">
+                            <div><strong>${stats.total_orders}</strong><br/>Total Orders</div>
+                            <div><strong>${stats.total_users}</strong><br/>Total Users</div>
+                            <div><strong>₹${stats.total_revenue.toFixed(2)}</strong><br/>Total Revenue</div>
+                            <div><strong>${stats.today_orders}</strong><br/>Today's Orders</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('systemStatus').textContent = 'Error loading status';
+            }
+        }
+
+        // Initialize
+        window.addEventListener('load', function() {
+            log('Order testing system initialized');
+            updateSystemStatus();
+            
+            // Auto-update system status every 10 seconds
+            setInterval(updateSystemStatus, 10000);
+        });
+    </script>
+</body>
+</html>

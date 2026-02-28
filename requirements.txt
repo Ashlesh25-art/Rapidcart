@@ -1,0 +1,50 @@
+# InstaMart Project Requirements
+# Copy this content to create package.json or use the setup scripts
+
+## Prerequisites
+- Node.js (version 14 or higher)
+- npm (comes with Node.js)
+
+## Main Dependencies
+@heroicons/react@^2.2.0
+@testing-library/jest-dom@^5.16.4
+@testing-library/react@^13.3.0
+@testing-library/user-event@^13.5.0
+framer-motion@^10.18.0
+postcss-flexbugs-fixes@^4.2.1
+postcss-preset-env@^6.7.0
+react@^18.2.0
+react-dom@^18.2.0
+react-hot-toast@^2.6.0
+react-router-dom@^6.15.0
+react-scripts@5.0.1
+web-vitals@^2.1.4
+
+## Development Dependencies
+autoprefixer@^9.8.8
+postcss@^7.0.39
+tailwindcss@npm:@tailwindcss/postcss7-compat@^2.2.17
+
+## Quick Install Commands
+
+### Using npm:
+npm install @heroicons/react@^2.2.0 @testing-library/jest-dom@^5.16.4 @testing-library/react@^13.3.0 @testing-library/user-event@^13.5.0 framer-motion@^10.18.0 postcss-flexbugs-fixes@^4.2.1 postcss-preset-env@^6.7.0 react@^18.2.0 react-dom@^18.2.0 react-hot-toast@^2.6.0 react-router-dom@^6.15.0 react-scripts@5.0.1 web-vitals@^2.1.4
+
+npm install --save-dev autoprefixer@^9.8.8 postcss@^7.0.39 tailwindcss@npm:@tailwindcss/postcss7-compat@^2.2.17
+
+### Using yarn:
+yarn add @heroicons/react@^2.2.0 @testing-library/jest-dom@^5.16.4 @testing-library/react@^13.3.0 @testing-library/user-event@^13.5.0 framer-motion@^10.18.0 postcss-flexbugs-fixes@^4.2.1 postcss-preset-env@^6.7.0 react@^18.2.0 react-dom@^18.2.0 react-hot-toast@^2.6.0 react-router-dom@^6.15.0 react-scripts@5.0.1 web-vitals@^2.1.4
+
+yarn add --dev autoprefixer@^9.8.8 postcss@^7.0.39 tailwindcss@npm:@tailwindcss/postcss7-compat@^2.2.17
+
+## Configuration Files Required:
+- tailwind.config.js (Tailwind CSS configuration)
+- postcss.config.js (PostCSS configuration)
+- package.json (Project configuration and dependencies)
+
+## Recommended Setup:
+Use the provided setup scripts for automatic configuration:
+- setup.js (Node.js - works on all platforms)
+- setup.ps1 (Windows PowerShell)
+- setup.bat (Windows Command Prompt)
+- setup.sh (macOS/Linux Bash)
